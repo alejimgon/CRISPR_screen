@@ -1,2 +1,84 @@
+# ============================================================================
+# DATA FILES (ignore, keep folder structure)
+# ============================================================================
 data/*
 !data/.gitkeep
+!data/README_data.md              # Optional: documentation about data format
+
+outputs/*                         # Generated results
+!outputs/.gitkeep
+!outputs/README_outputs.md
+
+# ============================================================================
+# PYTHON & ENVIRONMENT
+# ============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ============================================================================
+# VIRTUAL ENVIRONMENT
+# ============================================================================
+.venv
+.env
+*.env
+
+# ============================================================================
+# IDE & EDITORS
+# ============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store                         # macOS
+Thumbs.db                         # Windows
+
+# ============================================================================
+# CONFIGURATION FILES (project-specific, keep templates)
+# ============================================================================
+config_*.yaml                     # Experiment-specific configs (optional to ignore)
+# config.yaml                     # Keep default config tracked
+
+# ============================================================================
+# LOGS
+# ============================================================================
+*.log
+pipeline_execution_*.log
+
+# ============================================================================
+# TEMPORARY FILES
+# ============================================================================
+*.tmp
+*.temp
+.cache/
+*.ipynb_checkpoints/
+
+# ============================================================================
+# JUPYTER NOTEBOOKS (optional - uncomment to ignore)
+# ============================================================================
+# .ipynb_checkpoints/
+# *.ipynb
