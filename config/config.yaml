@@ -1,0 +1,294 @@
+# ============================================================================
+# CRISPR POOLED SCREEN ANALYSIS - CONFIGURATION FILE
+# ============================================================================
+# This file controls all aspects of the analysis without editing code
+# ============================================================================
+
+# ============================================================================
+# PROJECT INFORMATION
+# ============================================================================
+project:
+  name: "Your Project Name Here"
+  cell_line: "Your Cell Line Here"
+  library: "Your CRISPR Library Here"
+  treatment: "Your Treatment Here"
+  date_created: "The Date Here"
+  description: "Complete CRISPR KO screen analysis for drug sensitivity genes"
+
+# ============================================================================
+# INPUT & OUTPUT PATHS
+# ============================================================================
+paths:
+  input_file: "data/input_file.csv"  # Path to input CSV file with read counts
+  output_base_dir: "outputs"
+  
+  # Subdirectories (created automatically)
+  output_subdirs:
+    reports: "reports"
+    images: "images"
+    tables: "tables"
+    enrichr_images: "enrichr/images"
+    enrichr_tables: "enrichr/tables"
+    enrichr_reports: "enrichr/reports"
+
+# ============================================================================
+# DATA STRUCTURE - COLUMN NAMES
+# ============================================================================
+# Specify which columns in your CSV correspond to which data
+columns:
+  guide_id: ""           # Column name for guide/sgRNA identifier
+  gene: ""                # Column name for target gene
+  
+  # Experimental conditions (can be any names - these are examples)
+  conditions:
+    reference: ""          # Reference timepoint (for normalization)
+    vehicle: ""           # Vehicle control condition
+    treatment: ""         # Drug treatment condition
+  
+  # Alternative formats (uncomment if using different column names):
+  # reference: "Day0"
+  # vehicle: "DMSO_48h"
+  # treatment: "Drug_48h"
+
+# ============================================================================
+# DATA VALIDATION
+# ============================================================================
+data_validation:
+  check_completeness: true      # Verify no missing values
+  check_data_types: true        # Ensure counts are numeric
+  min_guides_per_gene: 1        # Minimum guides allowed per gene
+  expected_guides_per_gene: 4   # Expected guides (for info only)
+  allow_missing_guides: true    # Allow genes with <4 guides
+
+# ============================================================================
+# CONTROL GUIDE DETECTION
+# ============================================================================
+# How to identify negative control guides (non-targeting)
+controls:
+  enabled: true
+  
+  # Pattern matching for control guide identification
+  patterns:
+    - "CTRL"
+    - "control"
+    - "negative"
+    - "scramble"
+    - "NT"          # Non-targeting
+  
+  case_sensitive: false         # Match regardless of case
+  use_pooled_controls: true     # Use pooled control ratios for normalization
+
+# ============================================================================
+# NORMALIZATION & STATISTICAL PARAMETERS
+# ============================================================================
+analysis:
+  # Pseudocount for log ratios (avoids division by zero)
+  pseudocount: 0.1
+  
+  # Normalization method
+  normalization_method: "RoR"   # Options: RoR, MAGeCK, median_normalization
+  
+  # RoR (Ratio of Ratios) specific settings
+  ror:
+    reference_condition: ""   # Condition to use as reference
+    use_control_batch_correction: true  # Normalize by control guide ratios
+  
+  # Statistical testing
+  statistics:
+    method: "ttest"             # Options: ttest, mannwhitneyu, wilcoxon
+    fdr_method: "BH"            # Benjamini-Hochberg for multiple testing
+    fdr_threshold: 0.1          # FDR cutoff (1-in-10 false positives)
+  
+  # Hit gene thresholds
+  thresholds:
+    log2fc: 0.5                 # Log2 fold-change threshold (~1.4x)
+    padj: 0.1                   # Adjusted p-value threshold
+    consistency: 2.0            # Max std dev of guide log2FCs (homogeneity)
+
+# ============================================================================
+# HIT GENE CLASSIFICATION
+# ============================================================================
+hit_classification:
+  sensitivity:
+    name: "Drug Sensitivity"
+    description: "Genes depleted in drug-treated cells"
+    log2fc_direction: "negative"  # Negative log2FC (depletion)
+  
+  resistance:
+    name: "Drug Resistance"
+    description: "Genes enriched in drug-treated cells"
+    log2fc_direction: "positive"  # Positive log2FC (enrichment)
+
+# ============================================================================
+# QUALITY CONTROL PARAMETERS
+# ============================================================================
+qc:
+  # Read count thresholds
+  min_reads_per_guide: 1        # Minimum reads for a guide
+  warning_zero_reads_pct: 0.05  # Warn if >5% guides have 0 reads
+  
+  # Correlation thresholds
+  min_condition_correlation: 0.7  # Expected correlation between conditions
+  
+  # Outlier detection
+  zscore_outlier_threshold: 3   # Z-score for extreme values
+  
+  # Visualization parameters
+  histogram_bins: 50
+  percentiles: [0.25, 0.5, 0.75, 0.95, 0.99]
+
+# ============================================================================
+# VISUALIZATION SETTINGS
+# ============================================================================
+plotting:
+  figure_format: "png"          # Output format (png, pdf, svg)
+  dpi: 300                      # Resolution (300 = publication quality)
+  
+  # Figure sizes
+  figure_sizes:
+    small: [8, 6]
+    medium: [12, 8]
+    large: [16, 10]
+  
+  # Colors for plots
+  colors:
+    sensitivity: "steelblue"    # Color for sensitivity genes
+    resistance: "coral"         # Color for resistance genes
+    background: "lightgray"     # Color for non-significant genes
+    control: "green"            # Color for control guides
+  
+  # Volcano plot settings
+  volcano:
+    top_hits_to_label: 8        # Number of top genes to label
+    point_size: 30
+    alpha: 0.7
+    fc_threshold_line: true
+    pvalue_threshold_line: true
+  
+  # Manhattan plot settings
+  manhattan:
+    point_size: 20
+    alpha: 0.6
+  
+  # Bar plot settings
+  barplot:
+    top_hits_to_show: 15        # Top genes per category
+    show_error_bars: true
+  
+  # Heatmap settings
+  heatmap:
+    top_hits_sensitivity: 10
+    top_hits_resistance: 10
+    colormap: "RdBu_r"          # Red-Blue reversed (blue=negative)
+    cluster: true               # Hierarchical clustering
+
+# ============================================================================
+# FUNCTIONAL ENRICHMENT ANALYSIS (OPTIONAL)
+# ============================================================================
+functional_analysis:
+  enabled: false                # Set to true to run functional analysis
+  
+  # Gene Ontology
+  go_enrichment:
+    enabled: true
+    databases: ["GO_Biological_Process_2021", "GO_Molecular_Function_2021", "GO_Cellular_Component_2021"]
+    pvalue_threshold: 0.05
+    min_overlap: 2
+  
+  # KEGG Pathways
+  kegg_enrichment:
+    enabled: true
+    organism: "human"          # Options: human, mouse, etc
+    pvalue_threshold: 0.05
+    min_overlap: 2
+  
+  # STRING Protein-Protein Interactions
+  string_network:
+    enabled: true
+    species: "9606"             # NCBI taxonomy ID for human
+    score_threshold: 400        # Interaction confidence (0-1000)
+    network_type: "physical"    # Options: physical, functional
+  
+  # Visualizations
+  visualizations:
+    heatmaps: true
+    networks: true
+    enrichment_plots: true
+
+# ============================================================================
+# REPORTING OPTIONS
+# ============================================================================
+reporting:
+  # Report format
+  generate_txt_report: true     # Generate text report
+  generate_pdf_report: false    # Generate PDF (requires additional libraries)
+  
+  # What to include in report
+  include_sections:
+    qc_summary: true
+    hit_summary: true
+    top_genes_tables: true
+    functional_annotation: true
+    recommendations: true
+  
+  # Console output
+  verbose: true                 # Print detailed progress messages
+  save_console_output: true     # Save console output to file
+
+# ============================================================================
+# ADVANCED OPTIONS
+# ============================================================================
+advanced:
+  # Random seed for reproducibility
+  random_seed: 42
+  
+  # Number of CPU cores to use (for parallel processing)
+  n_jobs: 1
+  
+  # Temporary files
+  keep_temp_files: false
+  temp_directory: "temp"
+  
+  # Memory usage
+  chunk_size: 10000             # Process data in chunks (for large datasets)
+
+# ============================================================================
+# EXAMPLE CONFIGURATIONS FOR DIFFERENT EXPERIMENTS
+# ============================================================================
+# Copy and modify this entire config for different experiments:
+#
+# Example 1: K562 cells with TKI treatment
+# ----------
+# project:
+#   name: "K562 TKI Screen"
+#   cell_line: "K562"
+#   treatment: "TKI-1 100nM"
+#
+# paths:
+#   input_file: "data/K562_CRISPR_TKI.csv"
+#   output_base_dir: "outputs_K562_TKI"
+#
+# columns:
+#   conditions:
+#     reference: "Day0"
+#     vehicle: "DMSO"
+#     treatment: "TKI_100nM"
+#
+# Example 2: Genome-wide essential genes screen
+# ----------
+# project:
+#   name: "Essentiality Screen"
+#   cell_line: "HEL"
+#   treatment: "Long-term culture"
+#
+# paths:
+#   input_file: "data/essentiality_screen.csv"
+#   output_base_dir: "outputs_essentiality"
+#
+# columns:
+#   conditions:
+#     reference: "T0"
+#     vehicle: "T0"              # Same as reference (no vehicle control)
+#     treatment: "T14"           # 14 days of culture
+#
+# ============================================================================
